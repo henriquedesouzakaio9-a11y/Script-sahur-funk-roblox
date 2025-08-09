@@ -1,0 +1,103 @@
+-- Sahur Hub - arrastável com som
+
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local SoundId = "rbxassetid://94017327845820"
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SahurHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = playerGui
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 200, 0, 130)
+Frame.Position = UDim2.new(0.5, -100, 0.5, -65)
+Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Parent = ScreenGui
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Title.BorderSizePixel = 0
+Title.Text = "Sahur Hub"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 20
+Title.Parent = Frame
+Title.Active = true
+
+local PlayButton = Instance.new("TextButton")
+PlayButton.Size = UDim2.new(0, 180, 0, 40)
+PlayButton.Position = UDim2.new(0, 10, 0, 40)
+PlayButton.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+PlayButton.Text = "Play Sahur Sound"
+PlayButton.TextColor3 = Color3.new(1,1,1)
+PlayButton.Parent = Frame
+
+local StopButton = Instance.new("TextButton")
+StopButton.Size = UDim2.new(0, 180, 0, 40)
+StopButton.Position = UDim2.new(0, 10, 0, 85)
+StopButton.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+StopButton.Text = "Stop Sahur Sound"
+StopButton.TextColor3 = Color3.new(1,1,1)
+StopButton.Parent = Frame
+
+local UserInputService = game:GetService("UserInputService")
+
+local Sound = Instance.new("Sound")
+Sound.SoundId = SoundId
+Sound.Volume = 1
+Sound.Parent = playerGui
+
+local dragging = false
+local dragInput
+local dragStart
+local startPos
+
+local function update(input)
+    local delta = input.Position - dragStart
+    Frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+Title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = Frame.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+
+        input:Capture()
+    end
+end)
+
+Title.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        update(input)
+    end
+end)
+
+PlayButton.MouseButton1Click:Connect(function()
+    if not Sound.IsPlaying then
+        Sound:Play()
+    end
+end)
+
+StopButton.MouseButton1Click:Connect(function()
+    if Sound.IsPlaying then
+        Sound:Stop()
+    end
+end)

@@ -1,1 +1,0 @@
-# Script-sahur-funk-roblox
